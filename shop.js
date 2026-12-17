@@ -6,7 +6,8 @@ const STEP={cart:1,login:2,summary:3};
 const ids=()=>Object.keys(cart).filter(id=>MENU[id]);
 const count=()=>ids().reduce((a,id)=>a+cart[id],0);
 const btn=(p,t,c='btn')=>`<a class="${c}" href="${p}.html">${t}</a>`;
-const row=(id,right)=>`<div class="row"><div>${MENU[id][0]}<br><span class="price">₹${MENU[id][1]}</span> <small>${MENU[id][3]}</small></div>${right}</div>`;
+const INFO={alp:['Potato, onion, coriander, chillies',250],mlp:['Radish, coriander, chillies',220],mxp:['Cabbage, capsicum, onion, carrot, ginger, paneer, coriander',300],curd:['Curd',90],but:['Butter for your paratha',70],vsm:['Cabbage, onion, carrot, ginger, coriander',220],pm:['Paneer filling',300],nom:['Cabbage, carrot, ginger, coriander',210],fvm:['Cabbage, onion, carrot, ginger, coriander',350],fpm:['Paneer filling',430],cvm:['Cabbage, onion, carrot, ginger, coriander',400]};
+const row=(id,right)=>`<div class="row"><div>${MENU[id][0]}<br>${page==='index'&&INFO[id]?`<small class="info">${INFO[id][0]}<br>Approx. ${INFO[id][1]} kcal ${MENU[id][2]==='Momo'?'per plate':MENU[id][2]==='Parathe'?'per piece':'per serving'}</small><br>`:''}<span class="price">₹${MENU[id][1]}</span> <small>${MENU[id][3]}</small></div>${right}</div>`;
 const qty=id=>`<div class="qty">${cart[id]?`<button data-id="${id}" data-d="-1" aria-label="Remove one">−</button><b>${cart[id]}</b><button data-id="${id}" data-d="1" aria-label="Add one">+</button>`:`<button class="add" data-id="${id}" data-d="1">Add</button>`}</div>`;
 const totalRow=()=>`<div class="row"><b>Total</b><b>₹${total(cart)}</b></div>`;
 const empty=()=>`<section class="card">Your cart is empty.${btn('index','See the menu','btn full')}</section>`;
@@ -19,8 +20,8 @@ function frame(action=''){
 const views={
  index(){
   const cats=[...new Set(Object.values(MENU).map(m=>m[2]))];
-  $('view').innerHTML=`<h1>Our menu</h1><div class="chips">${cats.map((c,i)=>`<a class="btn alt" href="#c${i}">${c}</a>`).join('')}</div>`+
-  cats.map((c,i)=>`<section class="card" id="c${i}"><h2>${c}</h2>${Object.keys(MENU).filter(id=>MENU[id][2]===c).map(id=>row(id,qty(id))).join('')}</section>`).join('');
+  $('view').innerHTML=`<div class="hero"><i>🥕</i><i>🥬</i><i>🫑</i><i>🌶️</i><div><h1>Hot momos, fresh parathe</h1><p>100% vegetarian kitchen</p></div></div><h1>Our menu</h1><div class="chips">${cats.map((c,i)=>`<a class="btn alt" href="#c${i}">${c}</a>`).join('')}</div>`+
+  cats.map((c,i)=>`<section class="card" id="c${i}"><img class="dish" src="c${i}.jpg" alt=""><h2>${c}</h2>${Object.keys(MENU).filter(id=>MENU[id][2]===c).map(id=>row(id,qty(id))).join('')}</section>`).join('');
   frame(count()?btn('cart',`View cart: ${count()} items, ₹${total(cart)}`):'');
  },
  cart(){
@@ -96,3 +97,19 @@ document.addEventListener('submit',async e=>{
 draw();
 db('settings/open').then(v=>{open=v===true;if(page==='orders'||page==='login')$('closed').hidden=open;else{const n=$('note')?.value;draw();if(n)$('note').value=n}}).catch(()=>$('err').textContent='Could not connect. Please check your internet.');
 if(page==='orders')setInterval(draw,15000);
+document.querySelector('.top').insertAdjacentHTML('afterbegin','<button id="burger" aria-label="Open menu" aria-expanded="false">☰</button>');
+document.body.insertAdjacentHTML('beforeend','<div id="shade"></div><aside id="drawer" inert><div class="brand">गली <b>MOMO</b></div><nav id="links"></nav><a href="tel:+919547268636">Call us</a></aside>');
+function drawer(on){
+ if(on)$('links').innerHTML=[['index','Menu'],['cart',`Cart (${count()})`],['orders','Your orders'],['login',user()?esc(user().name):'Log in / Sign up']]
+  .map(([p,t])=>`<a href="${p}.html" ${p===page?'aria-current="page"':''}>${t}</a>`).join('');
+ document.body.classList.toggle('open',on);$('drawer').inert=!on;$('burger').setAttribute('aria-expanded',on);
+}
+$('burger').onclick=()=>drawer(true);$('shade').onclick=()=>drawer(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')drawer(false)});
+let startX=0;
+addEventListener('touchstart',e=>startX=e.touches[0].clientX,{passive:true});
+addEventListener('touchend',e=>{
+ const dx=e.changedTouches[0].clientX-startX;
+ if(dx>70&&startX<40)drawer(true);
+ if(dx<-70)drawer(false);
+},{passive:true});

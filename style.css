@@ -37,3 +37,21 @@ body:not([data-page=index]) #view{max-width:680px;margin:0 auto}
 #steps,#closed{max-width:680px;margin-left:auto;margin-right:auto}
 #auth,#toggle,#here{max-width:480px;margin-left:auto;margin-right:auto}
 }
+.hero{grid-column:1/-1;position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;padding:36px 16px;margin-top:16px;background:radial-gradient(circle,#5c3716,#2b1806);border:2px solid var(--gold);border-radius:24px}
+.hero div{grid-column:1/-1;padding:0 20px}.hero h1{font-size:2.1rem;margin:0}
+.hero i{position:absolute;font-style:normal;font-size:2rem;top:8px;left:12px}
+.hero i:nth-child(2){left:auto;right:12px}.hero i:nth-child(3){top:auto;bottom:2px}.hero i:nth-child(4){top:auto;bottom:2px;left:auto;right:12px}
+.dish{width:100%;height:150px;object-fit:cover;border-radius:16px 6px;margin-bottom:12px}
+@media(min-width:900px){.hero{padding:48px 16px}}
+.info{display:inline-block;opacity:.8;line-height:1.4}
+.info{display:inline-block;opacity:.8;line-height:1.4}
+#burger{background:none;border:0;color:var(--gold);font-size:1.6rem;padding:0 4px}
+#drawer{position:fixed;z-index:20;top:0;bottom:0;left:0;width:min(300px,80%);background:var(--card);border-right:3px solid var(--gold);padding:24px 16px;display:flex;flex-direction:column;transform:translateX(-105%);transition:transform .25s}
+#drawer a{display:block;padding:13px 14px;border-radius:14px;color:var(--text);text-decoration:none;font-weight:700}
+#drawer a[aria-current]{background:var(--brown);color:var(--gold)}
+#links{margin-top:18px;flex:1;display:flex;flex-direction:column}#links a:last-child{margin-top:auto;border:1.5px solid var(--gold)}
+#shade{position:fixed;inset:0;z-index:19;background:#0009;opacity:0;pointer-events:none;transition:opacity .25s}
+.open #drawer{transform:none}.open #shade{opacity:1;pointer-events:auto}
+@media(max-width:899px){.dock .tabs{display:none}.dock{background:none;border:0;padding-bottom:12px}main{padding-bottom:110px}}
+@media(min-width:900px){#burger,#drawer,#shade{display:none}}
+@media(prefers-reduced-motion:reduce){#drawer,#shade{transition:none}}
