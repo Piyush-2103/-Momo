@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>गली Momo – Dashboard</title><link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Kaushan+Script&family=Montserrat:wght@500;700&family=Yatra+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body><main>
+<h2>Dashboard</h2>
+<form id="auth"><input id="email" type="email" placeholder="Admin email" required><input id="pw" type="password" placeholder="Password" required><button class="full">Sign in</button></form>
+<div id="panel" hidden><button class="full" id="toggle"></button><button class="full alt" id="here">Set kitchen location (tap while at the kitchen)</button><div id="list"></div></div>
+<div class="err" id="err" role="alert"></div></main>
+<script src="common.js"></script>
+<script>
+let open=false,seen=null,audio;
+const NEXT={new:[['accepted','Accept'],['rejected','Reject']],accepted:[['ready','Mark ready']],ready:[['done','Complete']]};
+function beep(){if(!audio)return;const o=audio.createOscillator();o.connect(audio.destination);o.start();o.stop(audio.currentTime+.4)}
+async function sync(){
+ try{
+  const s=await session('admin');if(!s)return;
+  const data=await db('orders',s,undefined,'&orderBy="createdAt"&limitToLast=100')||{};
+  open=await db('settings/open')===true;
+  $('auth').hidden=true;$('panel').hidden=false;$('err').textContent='';
+  $('toggle').textContent=open?'🟢 Accepting orders (tap to close)':'🔴 Closed right now (tap to open)';
+  const all=Object.entries(data).sort((a,b)=>b[1].createdAt-a[1].createdAt);
+  if(seen&&all.some(([id])=>!seen.has(id)))beep();
+  seen=new Set(all.map(([id])=>id));
+  $('list').innerHTML=all.map(([id,o])=>`<section class="card"><h2>${esc(o.name)} · ${esc(o.status)}</h2>
+   <a style="color:inherit" href="tel:+91${esc(o.phone)}">${esc(o.phone)}</a><p>${lines(o.items)}</p><b>₹${total(o.items)}</b>
+   <p>${esc(o.note)}<br><a style="color:inherit" href="https://maps.google.com/?q=${Number(o.lat)},${Number(o.lng)}">Open map</a><br><small>${new Date(o.createdAt).toLocaleString()}</small></p>
+   ${(NEXT[o.status]||[]).map(([v,t])=>`<button data-id="${id}" data-v="${v}">${t}</button> `).join('')}</section>`).join('')||'<p>No orders yet.</p>';
+ }catch(e){$('err').textContent='Could not load: '+e.message}
+}
+async function put(path,value){
+ try{await db(path,await session('admin'),{method:'PUT',body:JSON.stringify(value)});await sync()}
+ catch(e){$('err').textContent='Not saved: '+e.message}
+}
+$('auth').onsubmit=async e=>{
+ e.preventDefault();audio=new AudioContext();
+ try{await signIn('admin',$('email').value,$('pw').value);sync()}catch(x){$('err').textContent='Sign-in failed.'}
+};
+$('here').onclick=()=>navigator.geolocation.getCurrentPosition(async p=>{
+ await put('settings/kitchen',{lat:p.coords.latitude,lng:p.coords.longitude});$('here').textContent='Kitchen location saved';
+},()=>$('err').textContent='Allow location access to set the kitchen.',{enableHighAccuracy:true});
+$('toggle').onclick=()=>put('settings/open',!open);
+document.addEventListener('click',e=>{const {id,v}=e.target.dataset;if(id)put(`orders/${id}/status`,v);else audio??=new AudioContext()});
+sync();setInterval(sync,5000);
+</script></body></html>
